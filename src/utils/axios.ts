@@ -44,6 +44,7 @@ request.interceptors.response.use(
       if (status === 401) {
         showInfoToast("登录已过期，请重新登录");
         setLoginExpired(true);
+        useUserStore.setState({ userInfo: {} as any, isAdmin: null });
         removeLocalStorage("userInfo");
         return Promise.reject(error);
       }

@@ -41,7 +41,7 @@ const useUserStore = create((set: any): UserState => {
     },
     getUserInfo: async () => {
       const res: any = await fetchUserInfo();
-      set({ userInfo: res.data.userInfo });
+      set({ userInfo: res.data.userInfo, isLoginExpired: false });
       setLocalStorage("userInfo", JSON.stringify(res.data.userInfo));
       return res;
     },
