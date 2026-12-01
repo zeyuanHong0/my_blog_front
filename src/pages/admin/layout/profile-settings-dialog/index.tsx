@@ -1,11 +1,11 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { fetchUpdateProfile } from "@/api/user";
 import useUserStore from "@/store/userStore";
+import useAuthDialogStore from "@/store/authDialogStore";
 
 import {
   Form,
@@ -53,11 +53,12 @@ export interface ProfileSettingsDialogRef {
 }
 
 const ProfileSettingsDialog = forwardRef<ProfileSettingsDialogRef>((_, ref) => {
-  const navigate = useNavigate();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isShowConfirmDialog, setIsShowConfirmDialog] = useState(false);
   const userStore = useUserStore();
+
+  const { openDialog: openAuthDialog } = useAuthDialogStore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -183,12 +184,12 @@ const ProfileSettingsDialog = forwardRef<ProfileSettingsDialogRef>((_, ref) => {
         cancelBtnText="取消"
         confirmBtnText="确认"
         title="保存成功"
-        description="您的信息已修改，点击确定前往登录页面重新登录"
+        description="您的信息已修改，点击确定重新登录"
         onCancel={() => setIsShowConfirmDialog(false)}
         onConfirm={() => {
           setIsShowConfirmDialog(false);
-          // 跳转到登录页面
-          navigate("/auth/login", { replace: true });
+          //  切换到登录弹窗
+          openAuthDialog();
         }}
         isOpen={isShowConfirmDialog}
         onOpenChange={setIsShowConfirmDialog}

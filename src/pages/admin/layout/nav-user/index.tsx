@@ -1,8 +1,8 @@
-import { useNavigate } from "react-router-dom";
 import { ChevronsUpDown, LogOut, UserCog } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import useUserStore from "@/store/userStore";
+import useAuthDialogStore from "@/store/authDialogStore";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -26,17 +26,18 @@ import ProfileSettingsDialog, {
 import ConfirmDialog from "@/components/confirm-dialog";
 
 function NavUser() {
-  const navigate = useNavigate();
   const { isMobile } = useSidebar();
   const { userInfo, userLogout, isLoginExpired, setLoginExpired } =
     useUserStore();
+
+  const { openDialog: openAuthDialog } = useAuthDialogStore();
 
   // 退出登录相关
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const handleLogout = async () => {
     const res = await userLogout();
     if (res === "success") {
-      navigate("/auth/login");
+      openAuthDialog();
     }
   };
 
@@ -147,7 +148,7 @@ function NavUser() {
         }}
         onConfirm={() => {
           setLoginExpired(false);
-          navigate("/auth/login");
+          openAuthDialog();
         }}
         isOpen={isExpiredConfirmOpen}
         onOpenChange={(open) => {
