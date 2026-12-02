@@ -18,10 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 
 const formSchema = z.object({
-  username: z
-    .string()
-    .min(2, { message: "用户名至少需要 2 个字符" })
-    .max(20, { message: "用户名不能超过 20 个字符" }),
+  email: z.email({ message: "请输入有效的邮箱地址" }),
   password: z
     .string()
     .min(6, { message: "密码至少需要 6 位" })
@@ -36,7 +33,7 @@ const LoginForm = ({ onLoggingChange }: LoginFormProps) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      username: "",
+      email: "",
       password: "",
     },
   });
@@ -65,15 +62,15 @@ const LoginForm = ({ onLoggingChange }: LoginFormProps) => {
         autoComplete="off"
         onSubmit={form.handleSubmit(onSubmit)}
       >
-        {/* 用户名 */}
+        {/* 邮箱 */}
         <FormField
           control={form.control}
-          name="username"
+          name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>用户名</FormLabel>
+              <FormLabel>邮箱</FormLabel>
               <FormControl>
-                <Input placeholder="请输入用户名" {...field} />
+                <Input placeholder="请输入邮箱" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

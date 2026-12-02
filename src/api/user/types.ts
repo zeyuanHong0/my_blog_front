@@ -1,11 +1,11 @@
 export interface SignUpData {
-  username: string;
-  password: string;
   email: string;
+  password: string;
+  emailCode: string;
 }
 
 export interface SignInData {
-  username: string;
+  email: string;
   password: string;
 }
 

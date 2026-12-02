@@ -28,10 +28,6 @@ import {
 } from "@/components/ui/input-otp";
 
 const formSchema = z.object({
-  username: z
-    .string()
-    .min(2, { message: "用户名至少需要 2 个字符" })
-    .max(20, { message: "用户名不能超过 20 个字符" }),
   email: z.email({ message: "请输入有效的邮箱地址" }),
   password: z
     .string()
@@ -58,7 +54,6 @@ const RegisterForm = ({ onRegisteringChange }: RegisterFormProps) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      username: "",
       email: "",
       password: "",
       emailCode: "",
@@ -165,21 +160,6 @@ const RegisterForm = ({ onRegisteringChange }: RegisterFormProps) => {
           autoComplete="off"
           onSubmit={form.handleSubmit(onSubmit)}
         >
-          {/* 用户名 */}
-          <FormField
-            control={form.control}
-            name="username"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>用户名</FormLabel>
-                <FormControl>
-                  <Input placeholder="请输入用户名" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
           {/* 邮箱 */}
           <FormField
             control={form.control}
