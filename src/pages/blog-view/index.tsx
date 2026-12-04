@@ -19,6 +19,7 @@ import BackToTop from "@/components/back-to-top";
 import { Button } from "@/components/ui/button";
 import ThemeModeSwitcher from "@/components/ThemeModeSwitcher";
 import BlogViewSkeleton from "./skeleton";
+import CommentSection from "./components/comment-section";
 import {
   Accordion,
   AccordionContent,
@@ -296,6 +297,8 @@ const BlogViewPage = () => {
                   </div>
                 )}
               </div>
+
+              <CommentSection blogId={id} />
             </div>
             {/* 目录 */}
             {isShowToc && (
