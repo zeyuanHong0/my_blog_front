@@ -1,5 +1,13 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Book, Home, Tag, ChevronRight, Shapes, User } from "lucide-react";
+import {
+  Book,
+  Home,
+  Tag,
+  ChevronRight,
+  Shapes,
+  User,
+  UserPen,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useActiveNav } from "@/hooks/useActiveNav";
@@ -32,6 +40,11 @@ const items = [
     label: "首页",
     path: "/admin",
     icon: Home,
+  },
+  {
+    label: "个人信息",
+    path: "/admin/profile",
+    icon: UserPen,
   },
   {
     label: "文章",

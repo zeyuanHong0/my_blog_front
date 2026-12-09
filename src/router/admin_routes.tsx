@@ -22,6 +22,7 @@ const AdminCategoryList = lazy(
   () => import("@/pages/admin/category/list/index"),
 );
 const AdminUser = lazy(() => import("@/pages/admin/user/index"));
+const AdminProfile = lazy(() => import("@/pages/admin/profile"));
 
 const adminRoutes = [
   {
@@ -72,6 +73,10 @@ const adminRoutes = [
         path: "user",
         element: <AdminGuard>{SuspenseWrapper(AdminUser)}</AdminGuard>,
       },
+      {
+        path: "profile",
+        element: SuspenseWrapper(AdminProfile),
+      }
     ],
   },
 ];
