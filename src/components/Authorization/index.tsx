@@ -9,12 +9,13 @@ const Authorization: React.FC<{ children: React.ReactNode }> = ({
   const userId = useUserStore((state) => state.userInfo?.id);
   const isAuthDialogOpen = useAuthDialogStore((state) => state.isOpen);
   const openAuthDialog = useAuthDialogStore((state) => state.openDialog);
+  const isLoggingOut = useUserStore((state) => state.isLoggingOut);
 
   useEffect(() => {
-    if (!userId && !isAuthDialogOpen) {
+    if (!userId && !isAuthDialogOpen && !isLoggingOut) {
       openAuthDialog("login");
     }
-  }, [userId, isAuthDialogOpen, openAuthDialog]);
+  }, [userId, isAuthDialogOpen, openAuthDialog, isLoggingOut]);
 
   if (!userId) return null;
 

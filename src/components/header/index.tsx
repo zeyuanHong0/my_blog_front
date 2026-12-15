@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   CalendarDays,
@@ -17,37 +17,32 @@ import { useActiveNav } from "@/hooks/useActiveNav";
 import useAuthDialogStore from "@/store/authDialogStore";
 import useUserStore from "@/store/userStore";
 
-import { Iconify, SvgIcon } from "@/components/Icon";
+import { SvgIcon } from "@/components/Icon";
 import ThemeModeSwitcher from "@/components/ThemeModeSwitcher";
 import ConfirmDialog from "@/components/confirm-dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button as UiButton } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import LogoIcon from "/blog.svg?raw";
 
 const Header: React.FC = () => {
   const openAuthDialog = useAuthDialogStore((state) => state.openDialog);
-  const userId = useUserStore((state) => state.userInfo?.id);
+  const userInfo = useUserStore((state) => state.userInfo);
+  const userId = userInfo?.id;
   const userLogout = useUserStore((state) => state.userLogout);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const setIsLoggingOut = useUserStore((state) => state.setIsLoggingOut);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>();
-  const openedByHover = useRef(false);
-
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
-
-  const cancelMenuClose = () => clearTimeout(closeTimer.current);
-  const scheduleMenuClose = () => {
-    cancelMenuClose();
-    closeTimer.current = setTimeout(() => setMenuOpen(false), 200);
-  };
   const handleLogout = async () => {
     try {
       await userLogout();
+      setIsLoggingOut(false);
     } catch (error) {
       console.error("退出登录失败:", error);
     }
@@ -130,56 +125,68 @@ const Header: React.FC = () => {
                 登录
               </UiButton>
             ) : (
-              <DropdownMenu
-                modal={false}
-                open={menuOpen}
-                onOpenChange={(open) => {
-                  cancelMenuClose();
-                  openedByHover.current = false;
-                  setMenuOpen(open);
-                }}
-              >
+              <DropdownMenu modal={false}>
                 <DropdownMenuTrigger asChild>
                   <UiButton
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="rounded-full"
+                    className="h-10 w-10 rounded-full p-0"
                     aria-label="用户菜单"
-                    onPointerEnter={(event) => {
-                      if (event.pointerType !== "mouse") return;
-                      cancelMenuClose();
-                      if (!menuOpen) {
-                        openedByHover.current = true;
-                        setMenuOpen(true);
-                      }
-                    }}
-                    onPointerLeave={(event) => {
-                      if (event.pointerType === "mouse") scheduleMenuClose();
-                    }}
                   >
-                    <Iconify icon="tdesign:user-setting" size={16} />
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage
+                        src={
+                          userInfo?.avatar ||
+                          "https://www.zlyhub.com/images/blog.png"
+                        }
+                        alt={userInfo?.username || "用户头像"}
+                      />
+                      <AvatarFallback>
+                        {userInfo?.username?.slice(0, 1) || "U"}
+                      </AvatarFallback>
+                    </Avatar>
                   </UiButton>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  onOpenAutoFocus={(event) => {
-                    if (openedByHover.current) event.preventDefault();
-                  }}
-                  onPointerEnter={(event) => {
-                    if (event.pointerType === "mouse") cancelMenuClose();
-                  }}
-                  onPointerLeave={(event) => {
-                    if (event.pointerType === "mouse") scheduleMenuClose();
-                  }}
-                >
+                <DropdownMenuContent align="end" className="w-60">
+                  <DropdownMenuLabel className="p-0 font-normal">
+                    <div className="flex items-center gap-3 px-2 py-2">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage
+                          src={
+                            userInfo?.avatar ||
+                            "https://www.zlyhub.com/images/blog.png"
+                          }
+                          alt={userInfo?.username || "用户头像"}
+                        />
+                        <AvatarFallback>
+                          {userInfo?.username?.slice(0, 1) || "U"}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
+                        <span className="truncate font-medium">
+                          {userInfo?.username || "用户"}
+                        </span>
+                        {userInfo?.email && (
+                          <span className="text-muted-foreground truncate text-xs">
+                            {userInfo.email}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link to="/admin" target="_blank" rel="noopener noreferrer">
                       <Pencil />
                       前往创作者中心
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setLogoutConfirmOpen(true)}>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-red-600 focus:bg-red-100 focus:text-red-700 dark:focus:bg-red-950 dark:focus:text-red-500"
+                    onSelect={() => setLogoutConfirmOpen(true)}
+                  >
                     <LogOut />
                     退出登录
                   </DropdownMenuItem>

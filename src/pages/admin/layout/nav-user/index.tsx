@@ -1,5 +1,6 @@
-import { ChevronsUpDown, LogOut, UserCog } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ChevronsUpDown, LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import useUserStore from "@/store/userStore";
 import useAuthDialogStore from "@/store/authDialogStore";
@@ -8,7 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -20,15 +20,18 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import ProfileSettingsDialog, {
-  type ProfileSettingsDialogRef,
-} from "../profile-settings-dialog";
 import ConfirmDialog from "@/components/confirm-dialog";
 
 function NavUser() {
+  const navigate = useNavigate();
   const { isMobile } = useSidebar();
-  const { userInfo, userLogout, isLoginExpired, setLoginExpired } =
-    useUserStore();
+  const {
+    userInfo,
+    userLogout,
+    isLoginExpired,
+    setLoginExpired,
+    setIsLoggingOut,
+  } = useUserStore();
 
   const { openDialog: openAuthDialog } = useAuthDialogStore();
 
@@ -37,7 +40,8 @@ function NavUser() {
   const handleLogout = async () => {
     const res = await userLogout();
     if (res === "success") {
-      openAuthDialog();
+      navigate("/");
+      setIsLoggingOut(false);
     }
   };
 
@@ -49,9 +53,6 @@ function NavUser() {
       setIsExpiredConfirmOpen(true);
     }
   }, [isLoginExpired]);
-
-  // 信息设置相关
-  const profileSettingsDialogRef = useRef<ProfileSettingsDialogRef>(null);
 
   return (
     <>
@@ -65,10 +66,15 @@ function NavUser() {
               >
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=random`}
+                    src={
+                      userInfo?.avatar ||
+                      "https://www.zlyhub.com/images/blog.png"
+                    }
                     alt={userInfo?.username || "User Avatar"}
                   />
-                  <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                  <AvatarFallback className="rounded-lg">
+                    {userInfo?.username?.slice(0, 1) || "U"}
+                  </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">
@@ -89,10 +95,15 @@ function NavUser() {
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <Avatar className="h-8 w-8 rounded-lg">
                     <AvatarImage
-                      src={`https://api.dicebear.com/7.x/avataaars/svg?seed=random`}
+                      src={
+                        userInfo?.avatar ||
+                        "https://www.zlyhub.com/images/blog.png"
+                      }
                       alt={userInfo?.username || "User Avatar"}
                     />
-                    <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                    <AvatarFallback className="rounded-lg">
+                      {userInfo?.username?.slice(0, 1) || "U"}
+                    </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">
@@ -102,17 +113,6 @@ function NavUser() {
                   </div>
                 </div>
               </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  onClick={() => {
-                    profileSettingsDialogRef.current?.handleShowDialog();
-                  }}
-                >
-                  <UserCog />
-                  账号设置
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-red-600 focus:bg-red-100 focus:text-red-700 dark:focus:bg-red-950 dark:focus:text-red-500"
@@ -156,8 +156,6 @@ function NavUser() {
           if (!open) setLoginExpired(false);
         }}
       />
-      {/* 个人信息设置弹窗 */}
-      <ProfileSettingsDialog ref={profileSettingsDialogRef} />
     </>
   );
 }
