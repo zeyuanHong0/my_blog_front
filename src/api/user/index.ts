@@ -5,6 +5,7 @@ import type {
   ListParams,
   UserStatus,
   UpdateProfile,
+  UpdateUserPassword,
 } from "./types";
 
 export * from "./types";
@@ -17,7 +18,8 @@ enum API {
   SEND_EMAIL_CODE = "/auth/sendCode",
   GITHUB_URL = "/auth/github/url",
   CHECK_EMAIL = "/auth/checkEmail",
-  UPDATE_PROFILE = "/user/update/profile",
+  UPDATE_PROFILE = "/user/update/profile", // 更新用户信息
+  UPDATE_USER_PASSWORD = "/user/update/password", // 更新用户密码
 
   FORGET_PASSWORD_CHECK_EMAIL = "/auth/forgotPassword/checkEmail",
   FORGET_PASSWORD_VERIFY_CODE = "/auth/forgotPassword/verifyCode",
@@ -117,6 +119,14 @@ export const fetchIsAdmin = () => {
  */
 export const fetchUpdateProfile = (data: UpdateProfile) => {
   return request.put<any>(API.UPDATE_PROFILE, data);
+};
+
+/**
+ * 修改用户密码
+ * @param data 用户密码信息
+ */
+export const fetchUpdateUserPassword = (data: UpdateUserPassword) => {
+  return request.put<any>(API.UPDATE_USER_PASSWORD, data);
 };
 
 /**

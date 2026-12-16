@@ -21,7 +21,15 @@ export interface UserStatus {
 }
 
 export interface UpdateProfile {
-  username?: string;
-  password?: string;
-  confirmPassword?: string;
+  username: string;
+  gender: 0 | 1 | 2; // 0: 未知, 1: 男, 2: 女
+  profession?: string | null;
+  remark?: string | null;
+  avatar?: string | null;
+}
+
+export interface UpdateUserPassword {
+  oldPassword: string;
+  newPassword: string;
+  confirmPassword: string;
 }
