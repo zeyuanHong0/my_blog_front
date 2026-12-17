@@ -25,13 +25,8 @@ import ConfirmDialog from "@/components/confirm-dialog";
 function NavUser() {
   const navigate = useNavigate();
   const { isMobile } = useSidebar();
-  const {
-    userInfo,
-    userLogout,
-    isLoginExpired,
-    setLoginExpired,
-    setIsLoggingOut,
-  } = useUserStore();
+  const { userInfo, userLogout, isLoginExpired, setLoginExpired } =
+    useUserStore();
 
   const { openDialog: openAuthDialog } = useAuthDialogStore();
 
@@ -41,7 +36,6 @@ function NavUser() {
     const res = await userLogout();
     if (res === "success") {
       navigate("/");
-      setIsLoggingOut(false);
     }
   };
 

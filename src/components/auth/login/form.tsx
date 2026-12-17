@@ -16,6 +16,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { showInfoToast } from "@/components/toast";
 
 const formSchema = z.object({
   email: z.email({ message: "请输入有效的邮箱地址" }),
@@ -47,6 +48,7 @@ const LoginForm = ({ onLoggingChange }: LoginFormProps) => {
       await userLogin(values);
       await getUserInfo();
       closeDialog();
+      showInfoToast("登录成功");
     } catch (error) {
       // 登录失败处理
       console.error("登录失败:", error);
