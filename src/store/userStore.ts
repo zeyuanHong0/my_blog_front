@@ -24,9 +24,10 @@ export type UserState = {
   getUserInfo: () => Promise<any>;
   userLogout: () => Promise<string>;
   setIsLoggingOut: (isLoggingOut: boolean) => void;
+  clearUser: () => void;
 };
 
-const useUserStore = create((set: any): UserState => {
+const useUserStore = create((set: any, get: () => UserState): UserState => {
   return {
     isLoginExpired: false, // 登录是否过期
     isLoggingOut: false, // 是否正在退出登录
@@ -41,6 +42,15 @@ const useUserStore = create((set: any): UserState => {
     setLoginExpired: (expired: boolean) => {
       set({ isLoginExpired: expired });
     },
+    clearUser: () => {
+      set({
+        userInfo: {},
+        isAdmin: null,
+        isLoginExpired: false,
+        isLoggingOut: true,
+      });
+      removeLocalStorage("userInfo");
+    },
     userLogin: async (data: SignInData) => {
       const res: any = await fetchLogin(data);
       return res;
@@ -53,8 +63,7 @@ const useUserStore = create((set: any): UserState => {
     },
     userLogout: async () => {
       await fetchLogout();
-      set({ userInfo: {}, isAdmin: null, isLoggingOut: true });
-      removeLocalStorage("userInfo");
+      get().clearUser();
       return "success";
     },
   };
