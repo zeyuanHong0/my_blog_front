@@ -3,10 +3,12 @@ import react from "@vitejs/plugin-react";
 import { createSvgIconsPlugin } from "vite-plugin-svg-icons";
 import tsconfigPaths from "vite-tsconfig-paths";
 import path from "path";
+import fs from "fs";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd()); // 获取环境变量
+  const localMonitor = path.resolve(__dirname, "../blog_monitor/packages/sdk");
   return {
     plugins: [
       react(),
@@ -26,6 +28,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
+      fs: fs.existsSync(localMonitor)
+        ? { allow: [path.resolve(__dirname), localMonitor] }
+        : undefined,
       proxy: {
         [env.VITE_APP_BASE_API]: {
           target: env.VITE_SERVE,
